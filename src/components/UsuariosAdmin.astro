@@ -1,0 +1,664 @@
+---
+/* Administración de usuarios: lista con búsqueda + panel de configuración
+   (rol general, acceso por categoría y permisos específicos). Los datos
+   salen de usuarios-service (mock tipado listo para enchufar al backend);
+   las categorías disponibles salen de los datos cargados en el sistema. */
+---
+
+<section class="usuarios" aria-label="Administración de usuarios">
+  <div class="usuarios__layout">
+    <div class="usuarios__list">
+      <div class="usuarios__search">
+        <svg class="usuarios__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="usuarios-buscar"
+          type="search"
+          placeholder="Buscar por nombre, usuario o correo…"
+          aria-label="Buscar usuarios"
+        />
+      </div>
+      <div class="usuarios__scroll">
+        <table class="usuarios__table">
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Usuario / correo</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="usuarios-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="usuarios__panel" id="usuarios-panel" aria-label="Configuración del usuario seleccionado">
+      <p class="usuarios__panel-empty" id="usuarios-panel-empty">
+        Seleccioná un usuario de la lista para configurar su acceso.
+      </p>
+      <div class="usuarios__panel-body" id="usuarios-panel-body" hidden></div>
+    </aside>
+  </div>
+
+  <p class="usuarios__status" id="usuarios-status" role="status" aria-live="polite" hidden></p>
+</section>
+
+<style>
+  .usuarios {
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.08s;
+  }
+
+  .usuarios__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 47.5rem) {
+    .usuarios__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .usuarios__list,
+  .usuarios__panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1rem 2.5rem -1.25rem var(--color-shadow);
+  }
+
+  .usuarios__list {
+    padding: 1rem;
+  }
+
+  /* Búsqueda: input con ícono, mismo lenguaje que los campos del login. */
+  .usuarios__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.9rem;
+  }
+
+  .usuarios__search-icon {
+    position: absolute;
+    left: 0.9rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .usuarios__search input {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 1rem 0 2.6rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-input);
+    outline: none;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .usuarios__search input:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .usuarios__search input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+
+  .usuarios__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+  }
+
+  .usuarios__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .usuarios__table th {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+    white-space: nowrap;
+  }
+
+  .usuarios__table td {
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .usuarios__table tbody tr:first-child td {
+    border-top: none;
+  }
+
+  .usuarios__table tbody tr:hover {
+    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  }
+
+  .usuarios__table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+
+  /* Avatar circular con iniciales en gradiente índigo (mismo gradiente que
+     el panel de marca), ancla visual de cada fila. */
+  .usuarios__persona {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .usuarios__avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-on-dark);
+    background: linear-gradient(135deg, var(--color-panel-start), var(--color-panel-end));
+    border-radius: 50%;
+    box-shadow: 0 0 0.7rem color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+
+  /* El nombre es el botón que selecciona al usuario. */
+  .usuarios__select {
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: transparent;
+    border: none;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .usuarios__select:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+
+  .usuarios__select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .usuarios__id {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+  }
+
+  /* Chips de rol y estado, misma familia que los de la tabla del dashboard. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .chip::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .chip--rol {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  .chip--activo {
+    color: color-mix(in srgb, var(--color-accent-warm) 62%, var(--color-text));
+    border-color: color-mix(in srgb, var(--color-accent-warm) 55%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent-warm) 14%, transparent);
+  }
+
+  /* Panel de configuración. */
+  .usuarios__panel {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .usuarios__panel-empty {
+    margin: 0;
+    padding: 1.75rem 1rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-input);
+  }
+
+  .usuarios__panel-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .usuarios__panel-mail {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .usuarios__fieldset {
+    margin: 1.1rem 0 0;
+    padding: 0;
+    border: none;
+  }
+
+  .usuarios__legend {
+    padding: 0;
+    margin-bottom: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .usuarios__options {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .usuarios__option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .usuarios__option input {
+    accent-color: var(--color-primary);
+  }
+
+  .usuarios__hint {
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .usuarios__select-nivel {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-input);
+    outline: none;
+  }
+
+  .usuarios__select-nivel:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+
+  /* Una fila por categoría: checkbox + select de nivel a la derecha. */
+  .usuarios__categoria {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 11rem);
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+  }
+
+  .usuarios__categoria + .usuarios__categoria {
+    margin-top: 0.45rem;
+  }
+
+  .usuarios__categoria select:disabled {
+    opacity: 0.5;
+  }
+
+  .usuarios__guardar {
+    margin-top: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.9rem;
+    padding: 0 1.4rem;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    background: var(--color-accent-warm);
+    border: none;
+    border-radius: var(--radius-button);
+    cursor: pointer;
+    box-shadow: 0 0.5rem 1rem -0.5rem color-mix(in srgb, var(--color-accent-warm) 55%, transparent);
+    transition: background var(--transition-fast);
+  }
+
+  .usuarios__guardar:hover {
+    background: var(--color-accent-warm-dark);
+  }
+
+  .usuarios__guardar:focus-visible {
+    outline: 2px solid var(--color-on-dark);
+    outline-offset: 3px;
+  }
+
+  .usuarios__status {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+    border-radius: var(--radius-input);
+  }
+
+  .usuarios__status[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import {
+    listarUsuarios,
+    buscarUsuarios,
+    getUsuario,
+    actualizarRol,
+    actualizarAccesoCategorias,
+    actualizarPermisoCategoria,
+    ROL_ETIQUETA,
+    NIVEL_ETIQUETA,
+  } from "../scripts/usuarios-service";
+  import type { NivelPermiso, RolUsuario, Usuario } from "../scripts/usuarios-service";
+  import { loadStoredDashboardData } from "../scripts/dashboard-data";
+  import { obtenerCategorias } from "../scripts/casos";
+
+  const buscar = document.getElementById("usuarios-buscar") as HTMLInputElement | null;
+  const tbody = document.getElementById("usuarios-tbody");
+  const panelEmpty = document.getElementById("usuarios-panel-empty");
+  const panelBody = document.getElementById("usuarios-panel-body");
+  const status = document.getElementById("usuarios-status");
+
+  if (buscar && tbody && panelEmpty && panelBody && status) {
+    let seleccionadoId: string | null = null;
+
+    /* Categorías existentes en los datos cargados (vacío si no hay archivo). */
+    const data = loadStoredDashboardData();
+    const categoriasDisponibles = data ? obtenerCategorias(data).map((c) => c.etiqueta) : [];
+
+    const showStatus = (texto: string): void => {
+      status.textContent = texto;
+      status.hidden = false;
+    };
+
+    /* Iniciales para el avatar: primeras letras de las dos primeras palabras. */
+    const iniciales = (nombre: string): string =>
+      nombre
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((palabra) => palabra[0]?.toUpperCase() ?? "")
+        .join("");
+
+    const chipRol = (usuario: Usuario): HTMLElement => {
+      const chip = document.createElement("span");
+      chip.className = "chip chip--rol";
+      chip.textContent = ROL_ETIQUETA[usuario.rol];
+      return chip;
+    };
+
+    const chipEstado = (usuario: Usuario): HTMLElement => {
+      const chip = document.createElement("span");
+      chip.className = usuario.activo ? "chip chip--activo" : "chip";
+      chip.textContent = usuario.activo ? "Activo" : "Inactivo";
+      return chip;
+    };
+
+    const renderTabla = async (): Promise<void> => {
+      const usuarios = await buscarUsuarios(buscar.value);
+      const filas = usuarios.map((usuario) => {
+        const tr = document.createElement("tr");
+        if (usuario.id === seleccionadoId) tr.classList.add("is-selected");
+
+        const tdNombre = document.createElement("td");
+        const persona = document.createElement("div");
+        persona.className = "usuarios__persona";
+        const avatar = document.createElement("span");
+        avatar.className = "usuarios__avatar";
+        avatar.textContent = iniciales(usuario.nombre);
+        avatar.setAttribute("aria-hidden", "true");
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "usuarios__select";
+        boton.textContent = usuario.nombre;
+        boton.addEventListener("click", () => {
+          seleccionadoId = usuario.id;
+          void renderTabla();
+          void renderPanel();
+        });
+        persona.append(avatar, boton);
+        tdNombre.append(persona);
+
+        const tdUsuario = document.createElement("td");
+        tdUsuario.textContent = usuario.usuario;
+        const correo = document.createElement("span");
+        correo.className = "usuarios__id";
+        correo.textContent = usuario.correo;
+        tdUsuario.append(correo);
+
+        const tdRol = document.createElement("td");
+        tdRol.append(chipRol(usuario));
+        const tdEstado = document.createElement("td");
+        tdEstado.append(chipEstado(usuario));
+
+        tr.append(tdNombre, tdUsuario, tdRol, tdEstado);
+        return tr;
+      });
+
+      if (filas.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.textContent = "No hay usuarios que coincidan con la búsqueda.";
+        tr.append(td);
+        tbody.replaceChildren(tr);
+      } else {
+        tbody.replaceChildren(...filas);
+      }
+    };
+
+    const radioRol = (usuario: Usuario, rol: RolUsuario): HTMLElement => {
+      const label = document.createElement("label");
+      label.className = "usuarios__option";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "usuario-rol";
+      input.value = rol;
+      input.checked = usuario.rol === rol;
+      label.append(input, document.createTextNode(ROL_ETIQUETA[rol]));
+      return label;
+    };
+
+    const selectNivel = (actual: NivelPermiso, disabled: boolean): HTMLSelectElement => {
+      const select = document.createElement("select");
+      select.className = "usuarios__select-nivel";
+      for (const nivel of Object.keys(NIVEL_ETIQUETA) as NivelPermiso[]) {
+        const option = document.createElement("option");
+        option.value = nivel;
+        option.textContent = NIVEL_ETIQUETA[nivel];
+        select.append(option);
+      }
+      select.value = actual;
+      select.disabled = disabled;
+      return select;
+    };
+
+    const renderPanel = async (): Promise<void> => {
+      if (!seleccionadoId) {
+        panelEmpty.hidden = false;
+        panelBody.hidden = true;
+        panelBody.replaceChildren();
+        return;
+      }
+
+      const usuario = await getUsuario(seleccionadoId);
+      panelEmpty.hidden = true;
+      panelBody.hidden = false;
+
+      const titulo = document.createElement("h2");
+      titulo.className = "usuarios__panel-title";
+      titulo.textContent = usuario.nombre;
+      const correo = document.createElement("p");
+      correo.className = "usuarios__panel-mail";
+      correo.textContent = `${usuario.usuario} · ${usuario.correo}`;
+
+      /* Rol general. */
+      const fsRol = document.createElement("fieldset");
+      fsRol.className = "usuarios__fieldset";
+      const legendRol = document.createElement("legend");
+      legendRol.className = "usuarios__legend";
+      legendRol.textContent = "Rol general";
+      const opcionesRol = document.createElement("div");
+      opcionesRol.className = "usuarios__options";
+      for (const rol of Object.keys(ROL_ETIQUETA) as RolUsuario[]) {
+        opcionesRol.append(radioRol(usuario, rol));
+      }
+      fsRol.append(legendRol, opcionesRol);
+      const hintAdmin = document.createElement("p");
+      hintAdmin.className = "usuarios__hint";
+      hintAdmin.textContent = "El Administrador siempre tiene acceso total a todas las categorías.";
+      fsRol.append(hintAdmin);
+
+      /* Acceso por categoría. */
+      const fsAcceso = document.createElement("fieldset");
+      fsAcceso.className = "usuarios__fieldset";
+      const legendAcceso = document.createElement("legend");
+      legendAcceso.className = "usuarios__legend";
+      legendAcceso.textContent = "Acceso por categoría";
+
+      const labelTodas = document.createElement("label");
+      labelTodas.className = "usuarios__option";
+      const checkTodas = document.createElement("input");
+      checkTodas.type = "checkbox";
+      checkTodas.checked = usuario.accesoTodasCategorias;
+      labelTodas.append(checkTodas, document.createTextNode("Todas las categorías"));
+
+      const wrapGeneral = document.createElement("div");
+      wrapGeneral.className = "usuarios__fieldset";
+      const selectGeneral = selectNivel(usuario.nivelGeneral, !checkTodas.checked);
+      selectGeneral.setAttribute("aria-label", "Nivel para todas las categorías");
+      wrapGeneral.append(selectGeneral);
+
+      const listaCategorias = document.createElement("div");
+      const filasCategorias: { nombre: string; check: HTMLInputElement; select: HTMLSelectElement }[] = [];
+
+      if (categoriasDisponibles.length === 0) {
+        const hint = document.createElement("p");
+        hint.className = "usuarios__hint";
+        hint.textContent =
+          "No hay categorías cargadas: procesá un archivo en el panel principal para configurar el acceso por categoría.";
+        listaCategorias.append(hint);
+      } else {
+        for (const nombre of categoriasDisponibles) {
+          const permiso = usuario.permisos.find(
+            (p) => p.categoria.trim().toLowerCase() === nombre.trim().toLowerCase(),
+          );
+          const fila = document.createElement("div");
+          fila.className = "usuarios__categoria";
+          const label = document.createElement("label");
+          label.className = "usuarios__option";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = Boolean(permiso) && permiso!.nivel !== "sin-acceso";
+          const select = selectNivel(permiso?.nivel ?? "ver", !check.checked || checkTodas.checked);
+          check.addEventListener("change", () => {
+            select.disabled = !check.checked || checkTodas.checked;
+          });
+          label.append(check, document.createTextNode(nombre));
+          fila.append(label, select);
+          listaCategorias.append(fila);
+          filasCategorias.push({ nombre, check, select });
+        }
+      }
+
+      checkTodas.addEventListener("change", () => {
+        selectGeneral.disabled = !checkTodas.checked;
+        for (const fila of filasCategorias) {
+          fila.select.disabled = checkTodas.checked || !fila.check.checked;
+        }
+      });
+
+      fsAcceso.append(legendAcceso, labelTodas, wrapGeneral, listaCategorias);
+
+      /* Guardar: aplica rol + acceso + permisos por categoría. */
+      const guardar = document.createElement("button");
+      guardar.type = "button";
+      guardar.className = "usuarios__guardar";
+      guardar.textContent = "Guardar cambios";
+      guardar.addEventListener("click", async () => {
+        const rolElegido =
+          (panelBody.querySelector<HTMLInputElement>('input[name="usuario-rol"]:checked')?.value as
+            | RolUsuario
+            | undefined) ?? usuario.rol;
+        await actualizarRol(usuario.id, rolElegido);
+        await actualizarAccesoCategorias(usuario.id, checkTodas.checked, selectGeneral.value as NivelPermiso);
+        if (!checkTodas.checked) {
+          for (const fila of filasCategorias) {
+            await actualizarPermisoCategoria(
+              usuario.id,
+              fila.nombre,
+              fila.check.checked ? (fila.select.value as NivelPermiso) : "sin-acceso",
+            );
+          }
+        }
+        showStatus(`Cambios guardados para ${usuario.nombre}.`);
+        await renderTabla();
+        await renderPanel();
+      });
+
+      panelBody.replaceChildren(titulo, correo, fsRol, fsAcceso, guardar);
+    };
+
+    buscar.addEventListener("input", () => void renderTabla());
+    void renderTabla();
+  }
+</script>

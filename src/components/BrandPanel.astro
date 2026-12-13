@@ -1,0 +1,287 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+---
+
+<!-- Institutional brand panel (left column): large WHITE transparent logo
+     with no badge/background (the white mark carries its own contrast over
+     the blue panel), the SIRA wordmark and meaning, a formal description
+     and three key benefits. -->
+<aside class="brand-panel">
+  <div class="brand-panel__glow brand-panel__glow--bottom" aria-hidden="true"></div>
+
+  <header class="brand-hero">
+    <div class="brand-logo-wrap">
+      <Image
+        class="brand-logo"
+        src={logo}
+        alt="Logo de SIRA"
+        width={288}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="brand-title">
+      <p class="brand-name">SIRA</p>
+      <p class="brand-acronym">Sistema Integrado de Registro y Aprobación</p>
+    </div>
+  </header>
+
+  <div class="brand-copy">
+    <h2 class="brand-heading">Del registro a la aprobación, sin perder ningún caso</h2>
+    <p class="brand-description">
+      Carga solicitudes desde Excel, filtra por categoría y dale seguimiento
+      a cada caso hasta su aprobación.
+    </p>
+
+    <ul class="brand-benefits">
+      <li class="benefit">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </span>
+        <div>
+          <h3>Carga masiva desde Excel</h3>
+          <p>Importa archivos .xlsx o .csv y registra casos completos en minutos, con solicitante, teléfono y dirección.</p>
+        </div>
+      </li>
+      <li class="benefit">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" />
+            <polyline points="9 11.5 11.2 13.7 15.5 9.3" />
+          </svg>
+        </span>
+        <div>
+          <h3>Control y aprobación de casos</h3>
+          <p>Busca por solicitante o número de caso y actualiza el estado: Aprobado, Pendiente o Rechazado.</p>
+        </div>
+      </li>
+      <li class="benefit">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M6 20v-6" />
+            <path d="M12 20V7" />
+            <path d="M18 20v-10" />
+          </svg>
+        </span>
+        <div>
+          <h3>Métricas en tiempo real</h3>
+          <p>Gráficas conectadas a tus filtros para ver el panorama y decidir con datos.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <p class="brand-footer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+    Acceso restringido a operadores y administradores autorizados.
+  </p>
+</aside>
+
+<style>
+  .brand-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    color: var(--color-on-dark);
+    background: linear-gradient(160deg, var(--color-panel-start) 0%, var(--color-panel-end) 100%);
+    overflow: hidden;
+  }
+
+  /* Soft institutional glow at the panel's bottom-left edge, gently morphing. */
+  .brand-panel__glow {
+    position: absolute;
+    border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%;
+    pointer-events: none;
+    animation:
+      blob-morph 15s ease-in-out infinite alternate,
+      blob-breathe 10s ease-in-out infinite alternate;
+  }
+
+  .brand-panel__glow--bottom {
+    width: 17rem;
+    height: 17rem;
+    bottom: -7rem;
+    left: -4rem;
+    /* Fixed black at low alpha: darkens the panel corner in both themes
+       (the old --color-text mix flipped into a light glow when dark). */
+    background: radial-gradient(circle, color-mix(in srgb, #000000 40%, transparent) 0%, transparent 68%);
+    animation-delay: -5s, -3s;
+    animation-duration: 18s, 12s;
+  }
+
+  .brand-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    animation: rise-in 0.6s ease-out both;
+  }
+
+  /* No badge, no background box, no halo: the white transparent mark sits
+     directly on the blue panel, where it carries full contrast by itself. */
+  .brand-logo-wrap {
+    position: relative;
+    width: fit-content;
+  }
+
+  .brand-logo {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: auto;
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    line-height: 1.05;
+  }
+
+  .brand-acronym {
+    margin: 0.4rem 0 0;
+    max-width: 17rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-on-dark) 84%, var(--color-primary) 16%);
+  }
+
+  .brand-copy {
+    position: relative;
+    margin-top: 0;
+  }
+
+  /* Heading: Inter Semibold at a larger size — present without shouting.
+     (An accent bar on its left was tried and removed at user request.) */
+  .brand-heading {
+    margin: 0 0 0.85rem;
+    max-width: 22rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    animation: rise-in 0.6s ease-out both;
+    animation-delay: 0.18s;
+  }
+
+  .brand-description {
+    margin: 0;
+    animation: rise-in 0.6s ease-out both;
+    animation-delay: 0.28s;
+    max-width: 26rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--color-on-dark) 88%, var(--color-primary) 12%);
+  }
+
+  .brand-benefits {
+    display: grid;
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    animation: rise-in 0.55s ease-out both;
+  }
+
+  .benefit:nth-child(1) { animation-delay: 0.38s; }
+  .benefit:nth-child(2) { animation-delay: 0.48s; }
+  .benefit:nth-child(3) { animation-delay: 0.58s; }
+
+  .benefit-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.8rem;
+    /* Warm detail ("amarillito" #FFB24D) on the dark panel: the small
+       lively note that keeps the indigo base from reading flat. */
+    color: var(--color-detail-warm);
+    background: color-mix(in srgb, var(--color-detail-warm) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-detail-warm) 35%, transparent);
+  }
+
+  .benefit-icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .benefit h3 {
+    margin: 0.15rem 0 0.3rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .benefit p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--color-on-dark) 82%, var(--color-primary) 18%);
+  }
+
+  .brand-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    font-size: 0.82rem;
+    animation: rise-in 0.6s ease-out both;
+    animation-delay: 0.68s;
+    color: color-mix(in srgb, var(--color-on-dark) 74%, var(--color-primary) 26%);
+  }
+
+  .brand-footer svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Mobile: compact centered brand strip; descriptive copy and benefits are
+     hidden so the login task stays first. (This panel is first in the DOM,
+     so on mobile it naturally leads the stacked card.) */
+  @media (max-width: 47.5rem) {
+    .brand-panel {
+      align-items: center;
+      gap: 0;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .brand-hero {
+      align-items: center;
+    }
+
+    .brand-logo {
+      width: 5rem;
+    }
+
+    .brand-acronym {
+      margin-inline: auto;
+    }
+
+    .brand-copy,
+    .brand-footer {
+      display: none;
+    }
+  }
+</style>

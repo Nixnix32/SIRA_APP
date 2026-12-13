@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LoginCard from "../components/LoginCard.astro";
+import PageBlobs from "../components/PageBlobs.astro";
+---
+
+<BaseLayout>
+  <PageBlobs />
+  <main class="page">
+    <LoginCard />
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 2.5rem);
+  }
+</style>

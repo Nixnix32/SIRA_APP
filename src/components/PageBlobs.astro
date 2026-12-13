@@ -1,0 +1,81 @@
+---
+/**
+ * Institutional manchas pinned to the viewport edges (bottom anchor on the
+ * brand/left side; the top wave sits top-right):
+ * solid blue/slate organic shapes, half off-canvas, with slow morph +
+ * breathe + drift motion from the shared global keyframes. Palette-only
+ * colors (primary blues and blue-grays derived with color-mix, plus the
+ * warm CTA accent in the far bottom-right corner), so the decoration
+ * stays sober rather than playful. Pure CSS — no image assets;
+ * if exact blob artwork is supplied later, swap the spans for <Image> here.
+ */
+---
+
+<div class="page-blobs" aria-hidden="true">
+  <span class="page-blob page-blob--tr"></span>
+  <span class="page-blob page-blob--bl"></span>
+  <span class="page-blob page-blob--br"></span>
+</div>
+
+<style>
+  .page-blobs {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-blob {
+    position: absolute;
+    display: block;
+    border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%;
+    animation:
+      blob-morph 16s ease-in-out infinite alternate,
+      blob-breathe 10s ease-in-out infinite alternate,
+      blob-drift 18s ease-in-out infinite alternate;
+    will-change: border-radius, translate;
+  }
+
+  /* Top-right: primary blue wave into slightly deeper panel blue. */
+  .page-blob--tr {
+    --drift-x: -1.25rem;
+    --drift-y: 1rem;
+    width: min(34rem, 76vw);
+    height: min(24.5rem, 48vh);
+    top: -10rem;
+    right: -9rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-panel-start) 100%);
+  }
+
+  /* Bottom-left: slate-blue anchor. */
+  .page-blob--bl {
+    --drift-x: 1.5rem;
+    --drift-y: -1.25rem;
+    width: min(32rem, 70vw);
+    height: min(25rem, 48vh);
+    bottom: -11rem;
+    left: -8rem;
+    background: linear-gradient(135deg, var(--color-panel-end) 0%, var(--color-text-secondary) 130%);
+    opacity: 0.85;
+    animation-delay: -4s, -3s, -8s;
+    animation-duration: 18s, 11s, 20s;
+  }
+
+  /* Bottom-right corner in the CTA orange: the small edge slice carries
+     the warm accent echoing the primary button, far from the form so it
+     never competes with it. */
+  .page-blob--br {
+    --drift-x: -1rem;
+    --drift-y: -0.75rem;
+    width: min(24rem, 55vw);
+    height: min(18rem, 38vh);
+    bottom: -8rem;
+    right: -7rem;
+    /* Solid, the exact button orange — no gradient, no light tint. */
+    background: var(--color-accent-warm);
+    animation-delay: -8s, -5s, -10s;
+    animation-duration: 15s, 9s, 17s;
+  }
+
+</style>

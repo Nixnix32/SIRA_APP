@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  placeholder?: string;
+  autocomplete?: string;
+}
+
+const { id, label, placeholder, autocomplete = "off" } = Astro.props;
+---
+
+<div class="field" data-field={id}>
+  <label class="field__label" for={id}>{label}</label>
+  <div class="field__control">
+    <slot name="icon" />
+    <input
+      id={id}
+      name={id}
+      type="text"
+      autocomplete={autocomplete}
+      placeholder={placeholder}
+      aria-describedby={`${id}-error`}
+      required
+    />
+  </div>
+  <p class="field__error" id={`${id}-error`} role="alert" hidden></p>
+</div>

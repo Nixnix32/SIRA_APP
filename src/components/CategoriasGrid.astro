@@ -1,0 +1,308 @@
+---
+/* Tarjetas de categorías: se generan solas desde los datos cargados
+   (sessionStorage, publicados por el dashboard al procesar un archivo).
+   Sin datos o sin categorías → estado vacío claro. Las categorías sin
+   permiso "ver" para el usuario actual quedan deshabilitadas. */
+---
+
+<section class="categorias" aria-label="Listado de categorías">
+  <div class="categorias__grid" id="categorias-grid"></div>
+</section>
+
+<style>
+  .categorias {
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.08s;
+  }
+
+  .categorias__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  /* Tarjeta navegable: tile de ícono cálido, contador grande con jerarquía,
+     barra de proporción índigo→ámbar y glow suave en la esquina. */
+  .categoria-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.35rem 1.4rem 1.2rem;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 0.75rem 1.75rem -1.25rem var(--color-shadow);
+    animation: rise-in 0.55s ease-out both;
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  /* Glow cálido de esquina, el mismo aire que el brillo del banner. */
+  .categoria-card__glow {
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    top: -4.5rem;
+    right: -3rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-detail-warm) 16%, transparent) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .categoria-card:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+    transform: translateY(-3px);
+    box-shadow:
+      0 1rem 2rem -1.25rem var(--color-shadow),
+      0 0 1.4rem color-mix(in srgb, var(--color-primary) 22%, transparent);
+  }
+
+  .categoria-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .categoria-card__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Tile de ícono: misma receta que el ícono de archivo del banner. */
+  .categoria-card__icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    color: var(--color-detail-warm);
+    background: color-mix(in srgb, var(--color-detail-warm) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-detail-warm) 35%, transparent);
+    border-radius: 0.75rem;
+  }
+
+  .categoria-card__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Badge ámbar para la categoría con más casos. */
+  .categoria-card__badge {
+    padding: 0.2rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    color: var(--color-detail-warm);
+    border: 1px solid color-mix(in srgb, var(--color-detail-warm) 55%, transparent);
+    background: color-mix(in srgb, var(--color-detail-warm) 12%, transparent);
+  }
+
+  .categoria-card__name {
+    position: relative;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  .categoria-card__count {
+    position: relative;
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
+  }
+
+  .categoria-card__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  /* Barra de proporción: cuánto pesa la categoría sobre el total de casos. */
+  .categoria-card__share {
+    display: block;
+    height: 0.4rem;
+    margin-top: 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .categoria-card__share-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-detail-warm)));
+    transition: width 600ms ease;
+  }
+
+  .categoria-card__cta {
+    margin-top: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    transition: color var(--transition-fast);
+  }
+
+  .categoria-card:hover .categoria-card__cta {
+    color: var(--color-primary);
+  }
+
+  /* Sin permiso "ver": no navega y lo dice. */
+  .categoria-card.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+
+  .categoria-card.is-disabled:hover {
+    transform: none;
+    border-color: var(--color-border);
+    box-shadow: 0 0.75rem 1.75rem -1.25rem var(--color-shadow);
+  }
+
+  .categoria-card__lock {
+    align-self: flex-start;
+    margin-top: 0.7rem;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
+  }
+
+  .categorias__empty {
+    margin: 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-input);
+  }
+</style>
+
+<script>
+  import { loadStoredDashboardData } from "../scripts/dashboard-data";
+  import { obtenerCategorias, conteoCasos } from "../scripts/casos";
+  import { getUsuarioActual, puedeVerCategoria } from "../scripts/permisos";
+
+  const grid = document.getElementById("categorias-grid");
+
+  if (grid) {
+    const FOLDER_ICON =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>';
+
+    const showEmpty = (texto: string, conEnlaceDashboard: boolean): void => {
+      const empty = document.createElement("p");
+      empty.className = "categorias__empty";
+      empty.append(document.createTextNode(texto));
+      if (conEnlaceDashboard) {
+        empty.append(document.createTextNode(" "));
+        const link = document.createElement("a");
+        link.className = "text-link";
+        link.href = "/dashboard";
+        link.textContent = "Ir al panel principal";
+        empty.append(link);
+      }
+      grid.replaceChildren(empty);
+    };
+
+    const data = loadStoredDashboardData();
+
+    if (!data) {
+      showEmpty("Todavía no hay datos cargados: procesá un archivo desde el banner del panel principal.", true);
+    } else {
+      const categorias = obtenerCategorias(data);
+      if (categorias.length === 0) {
+        showEmpty("Los datos cargados no tienen categorías para mostrar.", false);
+      } else {
+        const usuario = getUsuarioActual();
+        const totalCasos = categorias.reduce((total, categoria) => total + categoria.valor, 0);
+
+        const cards = categorias.map((categoria, index) => {
+          const acceso = puedeVerCategoria(usuario, categoria.etiqueta);
+          const card = document.createElement(acceso ? "a" : "article");
+          card.className = "categoria-card";
+          card.style.animationDelay = `${index * 0.08}s`;
+
+          const glow = document.createElement("span");
+          glow.className = "categoria-card__glow";
+          glow.setAttribute("aria-hidden", "true");
+
+          const head = document.createElement("div");
+          head.className = "categoria-card__head";
+          const icon = document.createElement("span");
+          icon.className = "categoria-card__icon";
+          icon.innerHTML = FOLDER_ICON;
+          head.append(icon);
+          if (index === 0 && categorias.length > 1) {
+            const badge = document.createElement("span");
+            badge.className = "categoria-card__badge";
+            badge.textContent = "Más casos";
+            head.append(badge);
+          }
+
+          const name = document.createElement("span");
+          name.className = "categoria-card__name";
+          name.textContent = categoria.etiqueta;
+
+          const count = document.createElement("span");
+          count.className = "categoria-card__count";
+          count.textContent = String(categoria.valor);
+
+          const label = document.createElement("span");
+          label.className = "categoria-card__label";
+          label.textContent = categoria.valor === 1 ? "caso" : "casos";
+
+          /* Proporción de la categoría sobre el total de casos. */
+          const share = document.createElement("span");
+          share.className = "categoria-card__share";
+          const shareFill = document.createElement("span");
+          shareFill.className = "categoria-card__share-fill";
+          share.append(shareFill);
+          requestAnimationFrame(() => {
+            shareFill.style.width = `${Math.max(4, Math.round((categoria.valor / totalCasos) * 100))}%`;
+          });
+
+          card.append(glow, head, name, count, label, share);
+
+          if (acceso) {
+            (card as HTMLAnchorElement).href = `/categorias/detalle?c=${encodeURIComponent(categoria.etiqueta)}`;
+            card.setAttribute(
+              "aria-label",
+              `Ver casos de ${categoria.etiqueta} (${conteoCasos(categoria.valor)})`,
+            );
+            const cta = document.createElement("span");
+            cta.className = "categoria-card__cta";
+            cta.textContent = "Ver casos →";
+            card.append(cta);
+          } else {
+            card.classList.add("is-disabled");
+            card.setAttribute("aria-disabled", "true");
+            const lock = document.createElement("span");
+            lock.className = "categoria-card__lock";
+            lock.textContent = "Sin acceso";
+            card.append(lock);
+          }
+          return card;
+        });
+        grid.replaceChildren(...cards);
+      }
+    }
+  }
+</script>

@@ -1,0 +1,256 @@
+---
+/* Tabla de solicitudes: se genera sola al procesar un archivo. El backend
+   define columnas y filas en el JSON (ver public/mock/README.md); este
+   componente solo las renderiza, sin conocer la estructura de antemano.
+   Todo valor dinámico entra por textContent (nunca innerHTML): los datos del
+   archivo no son de confianza. */
+---
+
+<section class="table-panel" aria-labelledby="table-title">
+  <header class="table-panel__header">
+    <h2 class="table-panel__title" id="table-title">Solicitudes importadas</h2>
+    <p class="table-panel__subtitle" id="table-subtitle">
+      La tabla se genera automáticamente cuando se procesa un archivo.
+    </p>
+  </header>
+
+  <p class="table-panel__empty" id="table-empty">
+    Carga un archivo desde el panel de arriba para ver las solicitudes.
+  </p>
+
+  <div class="table-panel__scroll" id="table-scroll" hidden>
+    <table class="table-panel__table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .table-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    box-shadow: 0 1rem 2.5rem -1.25rem var(--color-shadow);
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.25s;
+  }
+
+  .table-panel__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .table-panel__subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+  }
+
+  .table-panel__empty {
+    margin: 1.25rem 0 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-input);
+  }
+
+  .table-panel__scroll {
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+  }
+
+  .table-panel__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .table-panel__table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+    white-space: nowrap;
+  }
+
+  .table-panel__table td {
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+
+  .table-panel__table tbody tr:first-child td {
+    border-top: none;
+  }
+
+  /* Zebra tenue + hover: textura sin salirse de la paleta. */
+  .table-panel__table tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--color-primary) 2.5%, transparent);
+  }
+
+  .table-panel__table tbody tr:hover {
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  }
+
+  .table-panel__table td:first-child {
+    font-weight: 600;
+  }
+
+  /* Columna ID: número destacado en índigo. */
+  .table-panel__table td.celda-id {
+    font-weight: 800;
+    color: var(--color-primary);
+  }
+
+  /* Columna CATEGORIA: chip violeta, ancla visual de la fila. */
+  .categoria-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    color: var(--color-primary);
+    border: 1.5px solid color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  }
+
+  .categoria-chip::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Chips de estado con punto: mismas variantes semánticas que el chip de carga. */
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
+  }
+
+  .estado::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .estado--aprobado {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  .estado--pendiente {
+    color: color-mix(in srgb, var(--color-accent-warm) 62%, var(--color-text));
+    border-color: color-mix(in srgb, var(--color-accent-warm) 55%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent-warm) 14%, transparent);
+  }
+
+  .estado--rechazado {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--color-error-fill);
+  }
+</style>
+
+<script>
+  import { onDashboardData } from "../scripts/dashboard-data";
+
+  const title = document.getElementById("table-title");
+  const subtitle = document.getElementById("table-subtitle");
+  const empty = document.getElementById("table-empty");
+  const scroll = document.getElementById("table-scroll");
+  const head = document.getElementById("table-head");
+  const body = document.getElementById("table-body");
+
+  const ESTADO_CLASS: Record<string, string> = {
+    aprobado: "estado--aprobado",
+    pendiente: "estado--pendiente",
+    rechazado: "estado--rechazado",
+  };
+
+  /* "Aprobado" / "APROBADO" / "aprobádô" → misma clase de chip. */
+  const normalize = (value: string): string =>
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
+
+  if (title && subtitle && empty && scroll && head && body) {
+    onDashboardData((data) => {
+      const tabla = data.tablas[0];
+      if (!tabla) return;
+
+      const headRow = document.createElement("tr");
+      for (const columna of tabla.columnas) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = columna.etiqueta;
+        headRow.append(th);
+      }
+      head.replaceChildren(headRow);
+
+      const rows = tabla.filas.map((fila) => {
+        const tr = document.createElement("tr");
+        for (const columna of tabla.columnas) {
+          const td = document.createElement("td");
+          const valor = fila[columna.id];
+          const idColumna = columna.id.trim().toUpperCase();
+          if (columna.tipo === "estado") {
+            const chip = document.createElement("span");
+            chip.className = `estado ${ESTADO_CLASS[normalize(String(valor ?? ""))] ?? ""}`;
+            chip.textContent = String(valor ?? "—");
+            td.append(chip);
+          } else if (idColumna === "CATEGORIA") {
+            const chip = document.createElement("span");
+            chip.className = "categoria-chip";
+            chip.textContent = String(valor ?? "—");
+            td.append(chip);
+          } else if (idColumna === "ID") {
+            td.className = "celda-id";
+            td.textContent = valor === undefined || valor === "" ? "—" : String(valor);
+          } else {
+            td.textContent = valor === undefined || valor === "" ? "—" : String(valor);
+          }
+          tr.append(td);
+        }
+        return tr;
+      });
+      body.replaceChildren(...rows);
+
+      title.textContent = tabla.titulo;
+      subtitle.textContent = `${data.fuente.archivo} · ${data.fuente.registros} registros procesados`;
+      empty.hidden = true;
+      scroll.hidden = false;
+    });
+  }
+</script>

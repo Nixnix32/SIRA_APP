@@ -1,0 +1,284 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+
+interface Props {
+  /** Enlace activo; por defecto el inicio del dashboard. */
+  active?: "inicio" | "categorias" | "gestion" | "usuarios" | "reportes";
+}
+
+const { active = "inicio" } = Astro.props;
+
+/* "Gestión de Usuarios" es solo para administración: la script de abajo lo
+   oculta cuando el usuario actual no es administrador. */
+const links = [
+  { id: "inicio", label: "Inicio", href: "/dashboard", adminOnly: false },
+  { id: "categorias", label: "Categorías", href: "/categorias", adminOnly: false },
+  { id: "gestion", label: "Gestión", href: "/gestion", adminOnly: false },
+  { id: "usuarios", label: "Gestión de Usuarios", href: "/gestion-usuarios", adminOnly: true },
+  { id: "reportes", label: "Reportes", href: "/reportes", adminOnly: false },
+] as const;
+---
+
+<header class="navbar">
+  <div class="navbar__inner">
+    <a class="navbar__brand" href="/dashboard" aria-label="SIRA — Ir al inicio">
+      <Image class="navbar__logo" src={logo} alt="" width={40} loading="eager" decoding="async" />
+      <span class="navbar__wordmark">SIRA</span>
+    </a>
+
+    <button
+      type="button"
+      class="navbar__toggle"
+      id="navbar-toggle"
+      aria-expanded="false"
+      aria-controls="navbar-menu"
+      aria-label="Abrir menú de navegación"
+    >
+      <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <nav class="navbar__menu" id="navbar-menu" aria-label="Navegación principal">
+      <ul class="navbar__list">
+        {
+          links.map((link) => (
+            <li data-admin-only={link.adminOnly ? "true" : undefined}>
+              <a
+                href={link.href}
+                class:list={["navbar__link", { "is-active": link.id === active }]}
+                aria-current={link.id === active ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Barra superior fija: superficie translúcida con blur para que el
+     contenido pase por debajo sin perder legibilidad. */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(0.75rem);
+    -webkit-backdrop-filter: blur(0.75rem);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .navbar__inner {
+    width: min(72rem, 100%);
+    margin-inline: auto;
+    padding: 0 clamp(1rem, 4vw, 2.5rem);
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .navbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    border-radius: var(--radius-input);
+  }
+
+  .navbar__logo {
+    display: block;
+    width: 2.5rem;
+    height: auto;
+  }
+
+  .navbar__wordmark {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    color: var(--color-primary);
+  }
+
+  .navbar__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .navbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-input);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast);
+  }
+
+  .navbar__link:hover {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  /* Enlace activo: índigo + barra cálida debajo (el acento del CTA marca
+     dónde estás parado, sin agregar colores nuevos a la paleta). */
+  .navbar__link.is-active {
+    color: var(--color-primary);
+  }
+
+  .navbar__link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.1rem;
+    height: 0.18rem;
+    border-radius: 999px;
+    background: var(--color-accent-warm);
+  }
+
+  .navbar__brand:focus-visible,
+  .navbar__link:focus-visible,
+  .navbar__toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Botón hamburguesa: solo visible en pantallas chicas. */
+  .navbar__toggle {
+    display: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .navbar__toggle:hover {
+    color: var(--color-primary);
+    border-color: var(--color-border-strong);
+  }
+
+  .navbar__toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .navbar__toggle .icon-close {
+    display: none;
+  }
+
+  .navbar__toggle[aria-expanded="true"] .icon-menu {
+    display: none;
+  }
+
+  .navbar__toggle[aria-expanded="true"] .icon-close {
+    display: block;
+  }
+
+  @media (max-width: 47.5rem) {
+    .navbar__toggle {
+      display: grid;
+    }
+
+    /* Menú desplegable anclado al header (el header sticky es el bloque
+       contenedor del menú absoluto). */
+    .navbar__menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: none;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 1rem 2rem -1.25rem var(--color-shadow);
+    }
+
+    .navbar__menu.is-open {
+      display: block;
+    }
+
+    .navbar__list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.15rem;
+      padding: 0.6rem clamp(1rem, 4vw, 2.5rem) 0.9rem;
+    }
+
+    .navbar__link {
+      display: flex;
+      padding: 0.75rem 0.85rem;
+    }
+
+    .navbar__link.is-active {
+      background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    }
+
+    .navbar__link.is-active::after {
+      left: 0.85rem;
+      right: auto;
+      width: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  import { getUsuarioActual, esAdministrador } from "../scripts/permisos";
+
+  const toggle = document.getElementById("navbar-toggle") as HTMLButtonElement | null;
+  const menu = document.getElementById("navbar-menu");
+
+  /* "Gestión de Usuarios" es visible/accesible solo para administración. */
+  if (!esAdministrador(getUsuarioActual())) {
+    menu?.querySelectorAll<HTMLElement>("[data-admin-only]").forEach((item) => {
+      item.hidden = true;
+    });
+  }
+
+  const setOpen = (open: boolean): void => {
+    if (!toggle || !menu) return;
+    menu.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Cerrar menú de navegación" : "Abrir menú de navegación");
+  };
+
+  toggle?.addEventListener("click", () => {
+    setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape") setOpen(false);
+  });
+
+  /* Al volver a desktop el menú inline se restaura solo. */
+  window.matchMedia("(min-width: 47.5rem)").addEventListener("change", (event) => {
+    if (event.matches) setOpen(false);
+  });
+</script>

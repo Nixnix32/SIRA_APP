@@ -1,0 +1,424 @@
+---
+/* Banner principal del dashboard: mismo gradiente institucional y CTA cálido
+   que el panel de marca del login. El botón "Cargar archivo" abre el selector
+   del sistema directamente (sin panel aparte): valida tipo y tamaño, muestra
+   nombre/tamaño/estado y publica los datos al resto del dashboard. */
+---
+
+<section class="banner" aria-labelledby="banner-title">
+  <div class="banner__glow" aria-hidden="true"></div>
+
+  <div class="banner__content">
+    <p class="banner__eyebrow">Panel principal</p>
+    <h1 class="banner__title" id="banner-title">Del registro a la aprobación, sin perder ningún caso</h1>
+    <p class="banner__description">
+      Carga bases de datos, gestiona solicitudes y genera reportes desde un solo lugar.
+    </p>
+
+    <div class="banner__actions">
+      <button type="button" class="banner__cta" id="banner-upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        Cargar archivo
+      </button>
+      <span class="banner__status">
+        <span class="banner__status-dot" aria-hidden="true"></span>
+        Sistema operativo
+      </span>
+      <input class="banner__input" id="banner-file-input" type="file" accept=".csv,.xlsx,.pdf" hidden />
+    </div>
+
+    <div class="banner__file" id="banner-file" hidden>
+      <span class="banner__file-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+      </span>
+      <div class="banner__file-info">
+        <p class="banner__file-name" id="banner-file-name"></p>
+        <p class="banner__file-size" id="banner-file-size"></p>
+      </div>
+      <span class="banner__chip" id="banner-chip" data-state="loading" aria-live="polite">Cargando…</span>
+      <button type="button" class="banner__remove" id="banner-remove" aria-label="Quitar archivo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="banner__message" id="banner-message" role="alert" hidden></p>
+  </div>
+</section>
+
+<style>
+  .banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    color: var(--color-on-dark);
+    background: linear-gradient(160deg, var(--color-panel-start) 0%, var(--color-panel-end) 100%);
+    box-shadow: 0 1rem 2.5rem -1rem var(--color-shadow);
+    animation: rise-in 0.6s ease-out both;
+  }
+
+  /* Brillo cálido en la esquina superior: el "amarillito" dosificado que
+     mantiene vivo el índigo, igual que los íconos del panel del login. */
+  .banner__glow {
+    position: absolute;
+    width: 18rem;
+    height: 18rem;
+    top: -8rem;
+    right: -5rem;
+    border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-detail-warm) 22%, transparent) 0%, transparent 68%);
+    pointer-events: none;
+    animation:
+      blob-morph 16s ease-in-out infinite alternate,
+      blob-breathe 11s ease-in-out infinite alternate;
+  }
+
+  .banner__content {
+    position: relative;
+    max-width: 40rem;
+  }
+
+  .banner__eyebrow {
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-detail-warm);
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.1s;
+  }
+
+  .banner__title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.18s;
+  }
+
+  .banner__description {
+    margin: 0;
+    max-width: 30rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--color-on-dark) 88%, var(--color-primary) 12%);
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.26s;
+  }
+
+  .banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin-top: 1.6rem;
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.34s;
+  }
+
+  /* CTA cálido idéntico al botón primario del login: naranja con texto
+     índigo fijo (blanco sobre naranja no pasa contraste). */
+  .banner__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 3rem;
+    padding: 0 1.4rem;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    background: var(--color-accent-warm);
+    border: none;
+    border-radius: var(--radius-button);
+    cursor: pointer;
+    box-shadow: 0 0.5rem 1rem -0.5rem color-mix(in srgb, var(--color-accent-warm) 55%, transparent);
+    transition:
+      background var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .banner__cta:hover {
+    background: var(--color-accent-warm-dark);
+  }
+
+  .banner__cta svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .banner__cta:focus-visible {
+    outline: 2px solid var(--color-on-dark);
+    outline-offset: 3px;
+  }
+
+  /* Estado del sistema: chip sobrio con punto cálido pulsando. */
+  .banner__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--color-on-dark) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-on-dark) 30%, transparent);
+    border-radius: 999px;
+  }
+
+  .banner__status-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color-detail-warm);
+    animation: status-pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes status-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-detail-warm) 45%, transparent); }
+    50% { box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--color-detail-warm) 0%, transparent); }
+  }
+
+  .banner__input {
+    display: none;
+  }
+
+  /* Fila del archivo elegido: nombre, tamaño, estado y quitar. Sobre el
+     fondo índigo se usa vidrio oscuro (negro fijo a baja opacidad). */
+  .banner__file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.7rem 0.9rem;
+    background: color-mix(in srgb, #000000 24%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-on-dark) 22%, transparent);
+    border-radius: var(--radius-input);
+  }
+
+  .banner__file[hidden] {
+    display: none;
+  }
+
+  .banner__file-icon {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--color-detail-warm);
+    background: color-mix(in srgb, var(--color-detail-warm) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-detail-warm) 35%, transparent);
+    border-radius: 0.7rem;
+  }
+
+  .banner__file-icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .banner__file-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .banner__file-name {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .banner__file-size {
+    margin: 0.1rem 0 0;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--color-on-dark) 72%, transparent);
+  }
+
+  .banner__chip {
+    flex: none;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+    color: color-mix(in srgb, var(--color-on-dark) 88%, transparent);
+  }
+
+  /* Listo: lucecita cálida (misma familia que el acento del CTA). */
+  .banner__chip[data-state="ready"] {
+    color: var(--color-detail-warm);
+    border-color: color-mix(in srgb, var(--color-detail-warm) 60%, transparent);
+    background: color-mix(in srgb, var(--color-detail-warm) 14%, transparent);
+    box-shadow: 0 0 0.8rem color-mix(in srgb, var(--color-detail-warm) 35%, transparent);
+  }
+
+  /* Error: rojo funcional aclarado para el fondo oscuro. */
+  .banner__chip[data-state="error"] {
+    color: color-mix(in srgb, var(--color-error) 45%, var(--color-on-dark));
+    border-color: color-mix(in srgb, var(--color-error) 55%, var(--color-on-dark));
+    background: color-mix(in srgb, var(--color-error) 18%, transparent);
+  }
+
+  .banner__remove {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast);
+  }
+
+  .banner__remove:hover {
+    color: color-mix(in srgb, var(--color-error) 40%, var(--color-on-dark));
+    background: color-mix(in srgb, var(--color-error) 16%, transparent);
+  }
+
+  .banner__remove:focus-visible {
+    outline: 2px solid var(--color-on-dark);
+    outline-offset: 2px;
+  }
+
+  .banner__remove svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .banner__message {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--color-error) 45%, var(--color-on-dark));
+  }
+
+  .banner__message[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { loadDashboardData, dispatchDashboardData } from "../scripts/dashboard-data";
+
+  const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+  const ALLOWED_EXTENSIONS = [".csv", ".xlsx", ".pdf"];
+  const SIMULATED_UPLOAD_MS = 750; // demo sin backend
+
+  const button = document.getElementById("banner-upload") as HTMLButtonElement | null;
+  const input = document.getElementById("banner-file-input") as HTMLInputElement | null;
+  const fileRow = document.getElementById("banner-file");
+  const fileName = document.getElementById("banner-file-name");
+  const fileSize = document.getElementById("banner-file-size");
+  const chip = document.getElementById("banner-chip");
+  const removeButton = document.getElementById("banner-remove") as HTMLButtonElement | null;
+  const message = document.getElementById("banner-message");
+
+  if (button && input && fileRow && fileName && fileSize && chip && removeButton && message) {
+    const formatSize = (bytes: number): string => {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
+    const showMessage = (text: string): void => {
+      message.textContent = text;
+      message.hidden = false;
+    };
+
+    const clearMessage = (): void => {
+      message.textContent = "";
+      message.hidden = true;
+    };
+
+    const setChip = (state: "loading" | "ready" | "error", label: string): void => {
+      chip.dataset.state = state;
+      chip.textContent = label;
+    };
+
+    const resetUpload = (): void => {
+      fileRow.hidden = true;
+      fileRow.removeAttribute("data-kind");
+      input.value = "";
+      clearMessage();
+    };
+
+    /* Tras la carga (simulada) se piden los datos y se avisa al dashboard.
+       Backend real: hacer POST del archivo en loadDashboardData y devolver
+       el mismo JSON (ver public/mock/README.md). */
+    const publishData = async (): Promise<void> => {
+      try {
+        const data = await loadDashboardData();
+        dispatchDashboardData(data);
+      } catch {
+        showMessage("El archivo se cargó, pero no se pudieron obtener los datos de prueba (mock).");
+      }
+    };
+
+    const showInvalidFile = (file: File, reason: string): void => {
+      fileName.textContent = file.name;
+      fileSize.textContent = formatSize(file.size);
+      fileRow.hidden = false;
+      fileRow.dataset.kind = "error";
+      setChip("error", "Error");
+      showMessage(reason);
+    };
+
+    const selectFile = (file: File | undefined): void => {
+      if (!file) return;
+      clearMessage();
+
+      const lowerName = file.name.toLowerCase();
+      if (!ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext))) {
+        showInvalidFile(file, `Formato no admitido. Usa archivos ${ALLOWED_EXTENSIONS.join(", ")}.`);
+        return;
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        showInvalidFile(file, `El archivo supera el máximo de ${formatSize(MAX_SIZE_BYTES)}.`);
+        return;
+      }
+
+      fileName.textContent = file.name;
+      fileSize.textContent = formatSize(file.size);
+      fileRow.hidden = false;
+      fileRow.removeAttribute("data-kind");
+      setChip("loading", "Cargando…");
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setChip("ready", "Listo");
+        void publishData();
+        return;
+      }
+
+      window.setTimeout(() => {
+        setChip("ready", "Listo");
+        void publishData();
+      }, SIMULATED_UPLOAD_MS);
+    };
+
+    button.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => selectFile(input.files?.[0]));
+    removeButton.addEventListener("click", resetUpload);
+  }
+</script>

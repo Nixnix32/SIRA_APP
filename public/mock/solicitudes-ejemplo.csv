@@ -1,0 +1,9 @@
+caso,solicitante,telefono,direccion,categoria,estado
+SIRA-2026-0001,María González,+54 11 5555-0101,"Av. Corrientes 1234, CABA",Subsidio,Pendiente
+SIRA-2026-0002,Carlos Pérez,+54 11 5555-0102,"San Martín 450, Quilmes",Reclamo,Aprobado
+SIRA-2026-0003,Lucía Fernández,+54 11 5555-0103,"Belgrano 88, Lanús",Certificación,Rechazado
+SIRA-2026-0004,Jorge Ramírez,+54 11 5555-0104,"Mitre 2100, Avellaneda",Denuncia,Pendiente
+SIRA-2026-0005,Ana Torres,+54 11 5555-0105,"Rivadavia 755, CABA",Subsidio,Aprobado
+SIRA-2026-0006,Diego Silva,+54 11 5555-0106,"Alsina 1320, CABA",Subsidio,Pendiente
+SIRA-2026-0007,Paula Ríos,+54 11 5555-0107,"Lavalle 560, CABA",Reclamo,Pendiente
+SIRA-2026-0008,Martín Acosta,+54 11 5555-0108,"9 de Julio 1450, Lanús",Denuncia,Aprobado

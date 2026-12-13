@@ -1,0 +1,28 @@
+---
+import BrandPanel from "./BrandPanel.astro";
+import LoginForm from "./LoginForm.astro";
+---
+
+<section class="login-card" aria-labelledby="login-title">
+  <BrandPanel />
+  <LoginForm />
+</section>
+
+<style>
+  .login-card {
+    width: min(100%, 62rem);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 1rem 2.5rem -1rem var(--color-shadow);
+  }
+
+  @media (max-width: 47.5rem) {
+    .login-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+/* Gráfica "Casos por categoría": columnas verticales 100% CSS (sin
+   dependencias), con brillo de la paleta. Lee `categorias` del JSON; si no
+   viene, la deriva agrupando la columna "categoria" de la primera tabla. */
+---
+
+<section class="chart" aria-labelledby="chart-title">
+  <header class="chart__header">
+    <h2 class="chart__title" id="chart-title">Casos por categoría</h2>
+    <p class="chart__subtitle">Distribución generada desde el archivo cargado.</p>
+  </header>
+
+  <p class="chart__empty" id="chart-empty">
+    Carga un archivo para ver la distribución por categoría.
+  </p>
+
+  <ul class="chart__bars" id="chart-bars" hidden></ul>
+</section>
+
+<style>
+  .chart {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    box-shadow: 0 1rem 2.5rem -1.25rem var(--color-shadow);
+    animation: rise-in 0.55s ease-out both;
+    animation-delay: 0.22s;
+  }
+
+  .chart__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .chart__subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+  }
+
+  .chart__empty {
+    margin: 1.25rem 0 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-input);
+  }
+
+  .chart__empty[hidden],
+  .chart__bars[hidden] {
+    display: none;
+  }
+
+  /* Columnas: una por categoría, repartidas en partes iguales y con la
+     misma altura de pista para que las bases queden alineadas. */
+  .chart__bars {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(4rem, 100%), 1fr));
+    gap: 0.9rem;
+    align-items: end;
+  }
+
+  .chart__bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .chart__bar-value {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+
+  .chart__bar-track {
+    display: flex;
+    align-items: flex-end;
+    width: min(100%, 4rem);
+    height: clamp(6rem, 16vw, 9.5rem);
+    border-radius: 0.6rem 0.6rem 0.25rem 0.25rem;
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  /* Columna con "lucecita": degradado índigo → cálido y halo suave,
+     creciendo desde la base. */
+  .chart__bar-fill {
+    display: block;
+    width: 100%;
+    height: 0%;
+    border-radius: 0.45rem 0.45rem 0 0;
+    background: linear-gradient(
+      0deg,
+      var(--color-primary),
+      color-mix(in srgb, var(--color-primary) 62%, var(--color-detail-warm))
+    );
+    box-shadow: 0 0 0.8rem color-mix(in srgb, var(--color-primary) 45%, transparent);
+    transition: height 700ms ease;
+  }
+
+  /* La categoría con más casos va en el acento cálido del CTA. */
+  .chart__bar.is-top .chart__bar-fill {
+    background: linear-gradient(0deg, var(--color-accent-warm), var(--color-detail-warm));
+    box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent-warm) 55%, transparent);
+  }
+
+  .chart__bar.is-top .chart__bar-value {
+    color: color-mix(in srgb, var(--color-accent-warm) 62%, var(--color-text));
+  }
+
+  .chart__bar-label {
+    max-width: 100%;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+</style>
+
+<script>
+  import { onDashboardData } from "../scripts/dashboard-data";
+  import { obtenerCategorias, conteoCasos } from "../scripts/casos";
+
+  const empty = document.getElementById("chart-empty");
+  const bars = document.getElementById("chart-bars");
+
+  if (empty && bars) {
+    onDashboardData((data) => {
+      /* Una sola fuente de verdad para agrupar y limpiar categorías
+         (trim, fusión de duplicados, orden y fallback a la tabla). */
+      const categorias = obtenerCategorias(data);
+
+      /* Lista vacía: estado limpio, sin barras viejas de una carga anterior. */
+      if (categorias.length === 0) {
+        bars.replaceChildren();
+        bars.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+
+      const max = Math.max(...categorias.map((categoria) => categoria.valor));
+      const items = categorias.map((categoria, index) => {
+        const item = document.createElement("li");
+        item.className = "chart__bar";
+        if (index === 0) item.classList.add("is-top");
+        /* Tooltip nativo al pasar el cursor: nombre y conteo del caso. */
+        const detalle = `${categoria.etiqueta}: ${conteoCasos(categoria.valor)}`;
+        item.title = detalle;
+        item.setAttribute("aria-label", detalle);
+
+        const value = document.createElement("span");
+        value.className = "chart__bar-value";
+        value.textContent = String(categoria.valor);
+
+        const track = document.createElement("span");
+        track.className = "chart__bar-track";
+        const fill = document.createElement("span");
+        fill.className = "chart__bar-fill";
+        fill.style.transitionDelay = `${index * 70}ms`;
+        track.append(fill);
+
+        const label = document.createElement("span");
+        label.className = "chart__bar-label";
+        label.textContent = categoria.etiqueta;
+
+        item.append(value, track, label);
+        requestAnimationFrame(() => {
+          fill.style.height = `${Math.round((categoria.valor / max) * 100)}%`;
+        });
+        return item;
+      });
+
+      bars.replaceChildren(...items);
+      empty.hidden = true;
+      bars.hidden = false;
+    });
+  }
+</script>

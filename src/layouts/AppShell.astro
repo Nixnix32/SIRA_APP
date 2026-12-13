@@ -1,0 +1,50 @@
+---
+/* Shell de las pantallas internas de SIRA: BaseLayout + blobs de fondo,
+   navbar superior, contenedor principal y footer. Las páginas solo aportan
+   su contenido y el enlace activo de la navbar. */
+import BaseLayout from "./BaseLayout.astro";
+import PageBlobs from "../components/PageBlobs.astro";
+import AppNavbar from "../components/AppNavbar.astro";
+import AppFooter from "../components/AppFooter.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: "inicio" | "categorias" | "gestion" | "usuarios" | "reportes";
+}
+
+const { title, description, active = "inicio" } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <PageBlobs />
+  <div class="page-shell">
+    <AppNavbar active={active} />
+    <main class="shell-main">
+      <slot />
+    </main>
+    <AppFooter />
+  </div>
+</BaseLayout>
+
+<style>
+  /* Shell en columna: el main crece y empuja el footer al fondo aunque el
+     contenido sea corto. z-index 1 lo mantiene sobre los blobs de fondo. */
+  .page-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shell-main {
+    flex: 1;
+    width: min(72rem, 100%);
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-content: start;
+  }
+</style>

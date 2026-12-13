@@ -1,0 +1,344 @@
+---
+/* Detalle de una categoría: lista solo los casos de esa categoría (leídos
+   del store compartido), con vista resumida (ID, Estatus, Denunciante,
+   Cédula) y expansión "Mostrar más datos" al detalle completo de columnas
+   del Excel/backend. Respeta el permiso "ver" del usuario actual. */
+---
+
+<section class="detalle" aria-labelledby="detalle-title">
+  <header class="detalle__header">
+    <a class="detalle__back text-link" href="/categorias">← Volver a Categorías</a>
+    <h1 class="detalle__title" id="detalle-title">Categoría</h1>
+    <p class="detalle__count" id="detalle-count"></p>
+  </header>
+
+  <div class="detalle__body" id="detalle-body"></div>
+</section>
+
+<style>
+  .detalle {
+    animation: rise-in 0.55s ease-out both;
+  }
+
+  .detalle__back {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+  }
+
+  .detalle__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  .detalle__count {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .detalle__body {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+  }
+
+  .detalle__empty {
+    margin: 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--color-text-secondary);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-input);
+  }
+
+  /* Tarjeta de caso: tile de ID + resumen siempre visible + detalle
+     expandible en caja tintada. */
+  .caso {
+    padding: 1.2rem 1.3rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 0.75rem 1.75rem -1.25rem var(--color-shadow);
+    animation: rise-in 0.55s ease-out both;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .caso:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  }
+
+  .caso__top {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  /* Tile con el ID: ancla visual de la tarjeta, en tinte índigo. */
+  .caso__idtile {
+    display: grid;
+    place-items: center;
+    min-width: 3.4rem;
+    padding: 0 0.65rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+    border-radius: 0.75rem;
+  }
+
+  .caso__summary {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+    gap: 0.75rem 1rem;
+    align-content: center;
+    margin: 0;
+  }
+
+  .caso__field dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .caso__field dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+
+  /* Chips de estado con punto de color: mismas variantes semánticas que la
+     tabla del dashboard. */
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
+  }
+
+  .estado::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .estado--aprobado {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  .estado--pendiente {
+    color: color-mix(in srgb, var(--color-accent-warm) 62%, var(--color-text));
+    border-color: color-mix(in srgb, var(--color-accent-warm) 55%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent-warm) 14%, transparent);
+  }
+
+  .estado--rechazado {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--color-error-fill);
+  }
+
+  .caso__toggle {
+    margin-top: 0.9rem;
+    padding: 0.45rem 0.95rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+    border-radius: var(--radius-button);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast),
+      background var(--transition-fast);
+  }
+
+  .caso__toggle:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+
+  .caso__toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Detalle expandido: caja tintada índigo para separar del resumen. */
+  .caso__detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 1rem 1.1rem;
+    background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+  }
+
+  .caso__detail[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { loadStoredDashboardData } from "../scripts/dashboard-data";
+  import {
+    obtenerCasosPorCategoria,
+    leerCampo,
+    textoGuion,
+    formatearFecha,
+    conteoCasos,
+    CASO_CAMPOS_RESUMEN,
+    CASO_CAMPOS_DETALLE,
+  } from "../scripts/casos";
+  import type { CampoDetalle } from "../scripts/casos";
+  import type { DashboardFila } from "../scripts/dashboard-data";
+  import { getUsuarioActual, puedeVerCategoria } from "../scripts/permisos";
+
+  const title = document.getElementById("detalle-title");
+  const count = document.getElementById("detalle-count");
+  const body = document.getElementById("detalle-body");
+
+  const ESTADO_CLASS: Record<string, string> = {
+    aprobado: "estado--aprobado",
+    pendiente: "estado--pendiente",
+    rechazado: "estado--rechazado",
+  };
+
+  const normalize = (value: string): string =>
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
+
+  if (title && count && body) {
+    const showEmpty = (titulo: string, texto: string): void => {
+      title.textContent = titulo;
+      count.textContent = "";
+      const empty = document.createElement("p");
+      empty.className = "detalle__empty";
+      empty.textContent = texto;
+      body.replaceChildren(empty);
+    };
+
+    const renderField = (fila: DashboardFila, campo: CampoDetalle): HTMLElement => {
+      const wrap = document.createElement("div");
+      wrap.className = "caso__field";
+      const dt = document.createElement("dt");
+      dt.textContent = campo.etiqueta;
+      const dd = document.createElement("dd");
+      const crudo = leerCampo(fila, campo.campo);
+      if (campo.tipo === "fecha") {
+        dd.textContent = formatearFecha(crudo);
+      } else if (campo.campo === "ESTATUS") {
+        const chip = document.createElement("span");
+        chip.className = `estado ${ESTADO_CLASS[normalize(crudo)] ?? ""}`;
+        chip.textContent = textoGuion(crudo);
+        dd.append(chip);
+      } else {
+        dd.textContent = textoGuion(crudo);
+      }
+      wrap.append(dt, dd);
+      return wrap;
+    };
+
+    const renderCaso = (fila: DashboardFila, index: number): HTMLElement => {
+      const card = document.createElement("article");
+      card.className = "caso";
+      card.style.animationDelay = `${index * 0.06}s`;
+
+      /* Resumen: tile con el ID + Estatus, Denunciante y Cédula. */
+      const top = document.createElement("div");
+      top.className = "caso__top";
+
+      const idTile = document.createElement("span");
+      idTile.className = "caso__idtile";
+      const idValor = leerCampo(fila, "ID");
+      idTile.textContent = idValor ? `#${idValor}` : "—";
+
+      const summary = document.createElement("dl");
+      summary.className = "caso__summary";
+      for (const campo of CASO_CAMPOS_RESUMEN) {
+        if (campo.campo === "ID") continue;
+        summary.append(renderField(fila, campo));
+      }
+      top.append(idTile, summary);
+
+      const detailId = `caso-detalle-${index}`;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "caso__toggle";
+      toggle.textContent = "Mostrar más datos";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", detailId);
+
+      /* Detalle completo: columnas reales del Excel/backend, en orden. */
+      const detail = document.createElement("dl");
+      detail.className = "caso__detail";
+      detail.id = detailId;
+      detail.hidden = true;
+      for (const campo of CASO_CAMPOS_DETALLE) {
+        detail.append(renderField(fila, campo));
+      }
+
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        toggle.textContent = expanded ? "Mostrar más datos" : "Ocultar datos";
+        detail.hidden = expanded;
+      });
+
+      card.append(top, toggle, detail);
+      return card;
+    };
+
+    const categoria = new URLSearchParams(window.location.search).get("c")?.trim() ?? "";
+
+    if (!categoria) {
+      showEmpty("Categoría no especificada", "Falta indicar la categoría. Volvé a Categorías y elegí una tarjeta.");
+    } else {
+      const data = loadStoredDashboardData();
+      if (!data) {
+        showEmpty(
+          categoria,
+          "Todavía no hay datos cargados: procesá un archivo desde el banner del panel principal.",
+        );
+      } else if (!puedeVerCategoria(getUsuarioActual(), categoria)) {
+        showEmpty(categoria, "No tenés acceso a esta categoría. Pedile los permisos a un administrador.");
+      } else {
+        const casos = obtenerCasosPorCategoria(data, categoria);
+        title.textContent = categoria;
+        count.textContent = conteoCasos(casos.length);
+        if (casos.length === 0) {
+          showEmpty(categoria, "No hay casos registrados en esta categoría.");
+        } else {
+          body.replaceChildren(...casos.map(renderCaso));
+        }
+      }
+    }
+  }
+</script>

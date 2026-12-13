@@ -1,0 +1,18 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PeticionesPanel from "../components/PeticionesPanel.astro";
+---
+
+<AppShell
+  title="SIRA — Gestión"
+  description="Gestión administrativa de SIRA: bandeja de peticiones de acceso y de casos para aprobar o declinar."
+  active="gestion"
+>
+  <PageHeader
+    eyebrow="Administración"
+    title="Gestión de peticiones"
+    lede="Bandeja de solicitudes de acceso y de casos. Aprobá o decliná con observación."
+  />
+  <PeticionesPanel />
+</AppShell>

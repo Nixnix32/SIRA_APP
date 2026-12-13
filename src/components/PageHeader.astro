@@ -1,0 +1,48 @@
+---
+/* Cabecera de las páginas internas: eyebrow cálido, título grande y bajada.
+   Mismo ritmo tipográfico en todas las vistas (el dashboard usa su banner;
+   el detalle de categoría tiene cabecera propia con botón volver). */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+}
+
+const { eyebrow, title, lede } = Astro.props;
+---
+
+<header class="page-header">
+  <p class="page-header__eyebrow">{eyebrow}</p>
+  <h1 class="page-header__title">{title}</h1>
+  {lede && <p class="page-header__lede">{lede}</p>}
+</header>
+
+<style>
+  .page-header {
+    animation: rise-in 0.55s ease-out both;
+  }
+
+  .page-header__eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-detail-warm);
+  }
+
+  .page-header__title {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.5vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .page-header__lede {
+    margin: 0.5rem 0 0;
+    max-width: 40rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+</style>

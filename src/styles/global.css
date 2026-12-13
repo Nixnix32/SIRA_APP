@@ -1,0 +1,302 @@
+/* ---------------------------------------------------------------------------
+   Design tokens — institutional SIRA palette:
+   primary dark blue #281D52 (from the original brand palette), light
+   background #F8FAFC, subtle borders #E2E8F0, dark text #0F172A, white
+   surfaces, plus two warm accents from the same original palette —
+   #F38C1E (Acento/Acción, the primary CTA) and #FFB24D (Detalle Cálido,
+   small highlights only). The dark blue alone read flat, so warmth is
+   dosed: base/trust stays blue, action goes warm. Every other shade is
+   derived with color-mix() from these tokens. Error red is a functional
+   semantic color (form feedback), not part of the brand palette.
+   --------------------------------------------------------------------------- */
+:root {
+  /* Brand / UI palette */
+  --color-primary: #281D52;        /* Acciones, foco, enlaces, panel */
+  --color-background: #F8FAFC;     /* Fondo claro de página */
+  --color-surface: #FFFFFF;        /* Tarjetas e inputs */
+  --color-border: #E2E8F0;         /* Bordes sutiles */
+  --color-text: #0F172A;           /* Texto principal */
+  --color-accent-warm: #F38C1E;    /* Acento/Acción original: CTA primario */
+  --color-detail-warm: #FFB24D;    /* Detalle Cálido original: amarillito */
+
+  /* Fixed brand constants (never flip with the theme): the panel always
+     sits on dark indigo with white text, and the warm CTA always carries
+     dark indigo text. Theme-flipping these by accident was the main
+     dark-mode trap, so they live outside the mutable tokens. */
+  --color-brand-dark: #281D52;     /* Fijo: índigo de marca */
+  --color-on-dark: #FFFFFF;        /* Fijo: texto sobre el panel índigo */
+
+  /* Derived states (color-mix only) */
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 82%, var(--color-text) 18%);
+  --color-accent: var(--color-accent-warm); /* alias para CTAs */
+  --color-accent-warm-dark: color-mix(in srgb, var(--color-accent-warm) 84%, var(--color-primary) 16%); /* Hover del CTA */
+  --color-text-secondary: color-mix(in srgb, var(--color-text) 60%, var(--color-surface) 40%);
+  --color-border-strong: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-surface));
+  --color-panel-start: color-mix(in srgb, var(--color-primary) 78%, var(--color-text) 22%);
+  --color-panel-end: color-mix(in srgb, var(--color-primary) 92%, var(--color-text) 8%);
+  --color-focus-ring: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --color-shadow: color-mix(in srgb, var(--color-text) 12%, transparent);
+
+  /* Semantic feedback (functional, not brand) */
+  --color-error: #DC2626;
+  --color-error-fill: color-mix(in srgb, var(--color-error) 6%, var(--color-surface));
+
+  /* Shape & motion */
+  --radius-card: 1rem;
+  --radius-input: 0.75rem;
+  --radius-button: 0.75rem;
+  --transition-fast: 160ms ease;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark theme — [data-theme="dark"] on <html>, set before first paint by the
+   inline script in BaseLayout (saved choice, else the OS preference).
+   Only the mutable tokens flip: primary becomes a light indigo so links,
+   focus and the eyebrow stay legible on a dark card (6.83:1 on surface),
+   the error red lightens for dark surfaces, and the brand panel keeps its
+   exact dark indigo via the fixed brand token (white text stays 15.36:1).
+   Everything derived with color-mix() follows automatically.
+   --------------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #A79BFF;        /* Índigo claro legible sobre oscuro */
+  --color-background: #0D0B21;     /* Fondo de página índigo casi negro */
+  --color-surface: #201C38;        /* Tarjeta e inputs */
+  --color-border: #39345F;         /* Bordes visibles sobre oscuro */
+  --color-text: #F4F3FA;           /* Texto principal */
+  --color-panel-start: color-mix(in srgb, var(--color-brand-dark) 78%, #0F172A 22%);
+  --color-panel-end: color-mix(in srgb, var(--color-brand-dark) 92%, #0F172A 8%);
+  --color-shadow: rgb(0 0 0 / 50%);
+  --color-error: #F87171;          /* Rojo legible sobre oscuro (5.91:1) */
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, color-mix(in srgb, var(--color-primary) 7%, transparent), transparent 60%),
+    var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared form-field primitives (used by TextField / PasswordField)
+   --------------------------------------------------------------------------- */
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field__label {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.text-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.text-link:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field__icon {
+  position: absolute;
+  left: 0.9rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+.field__control input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 3.1rem 0 2.7rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.field__control input::placeholder {
+  color: color-mix(in srgb, var(--color-text-secondary) 70%, transparent);
+}
+
+.field__control input:hover {
+  border-color: var(--color-border-strong);
+}
+
+.field__control input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.field__control:focus-within .field__icon {
+  color: var(--color-primary);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+.field__error[hidden] {
+  display: none;
+}
+
+.field__error::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: currentColor;
+  -webkit-mask: linear-gradient(var(--color-surface), var(--color-surface)) center / 0.14rem 0.45rem no-repeat,
+    linear-gradient(var(--color-surface), var(--color-surface)) center bottom 0.12rem / 0.14rem 0.14rem no-repeat;
+  mask: linear-gradient(var(--color-surface), var(--color-surface)) center / 0.14rem 0.45rem no-repeat,
+    linear-gradient(var(--color-surface), var(--color-surface)) center bottom 0.12rem / 0.14rem 0.14rem no-repeat;
+}
+
+/* Error state (toggled from LoginForm's script via [data-invalid]) */
+.field[data-invalid="true"] .field__control input {
+  background: var(--color-error-fill);
+  border-color: var(--color-error);
+}
+
+.field[data-invalid="true"] .field__control input:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 18%, transparent);
+}
+
+.field[data-invalid="true"] .field__icon {
+  color: var(--color-error);
+}
+
+.field[data-invalid="true"] {
+  animation: field-shake 280ms ease;
+}
+
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-0.3rem); }
+  55% { transform: translateX(0.3rem); }
+  80% { transform: translateX(-0.15rem); }
+}
+
+/* --- Password visibility toggle ------------------------------------------- */
+.visibility-toggle {
+  position: absolute;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.visibility-toggle:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.visibility-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.visibility-toggle svg[hidden] {
+  display: none;
+}
+
+/* Visible focus for keyboard users */
+.text-link:focus-visible,
+.visibility-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Shared blob motion (PageBlobs + brand-panel glows). Each animation drives
+   a different property — border-radius, scale, translate — so they compose. */
+@keyframes blob-morph {
+  from { border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%; }
+  to { border-radius: 45% 55% 48% 52% / 62% 44% 56% 38%; }
+}
+
+@keyframes blob-breathe {
+  from { scale: 1; }
+  to { scale: 1.06; }
+}
+
+@keyframes blob-drift {
+  from { translate: 0 0; }
+  to { translate: var(--drift-x, 1rem) var(--drift-y, -1rem); }
+}
+
+/* Content entrance: a short rise-and-fade. Components apply it with
+   staggered animation-delay so blocks cascade in on first paint. */
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

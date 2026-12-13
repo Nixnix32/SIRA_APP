@@ -1,0 +1,153 @@
+{
+  "fuente": {
+    "archivo": "solicitudes-ejemplo.csv",
+    "registros": 8,
+    "procesadoEn": "2026-12-12T10:30:00.000Z"
+  },
+  "categorias": [
+    { "etiqueta": "Subsidio", "valor": 3 },
+    { "etiqueta": "Reclamo", "valor": 2 },
+    { "etiqueta": "Denuncia", "valor": 2 },
+    { "etiqueta": "Certificación", "valor": 1 }
+  ],
+  "resumen": [
+    { "id": "importados", "etiqueta": "Registros importados", "valor": 8, "detalle": "Archivo procesado" },
+    { "id": "pendientes", "etiqueta": "Pendientes", "valor": 4, "detalle": "Esperando revisión" },
+    { "id": "aprobados", "etiqueta": "Aprobados", "valor": 3, "detalle": "Listos para cierre" },
+    { "id": "rechazados", "etiqueta": "Rechazados", "valor": 1, "detalle": "Con observaciones" }
+  ],
+  "tablas": [
+    {
+      "id": "solicitudes",
+      "titulo": "Solicitudes importadas",
+      "columnas": [
+        { "id": "ID", "etiqueta": "ID", "tipo": "numero" },
+        { "id": "CODIGO CASO", "etiqueta": "N° de caso" },
+        { "id": "CEDULA", "etiqueta": "Cédula" },
+        { "id": "TELEFONO", "etiqueta": "Teléfono" },
+        { "id": "DIRECCION", "etiqueta": "Dirección" },
+        { "id": "DENUNCIANTE", "etiqueta": "Denunciante" },
+        { "id": "TELEFONO ALT.", "etiqueta": "Teléfono alternativo" },
+        { "id": "FECHA", "etiqueta": "Fecha de solicitud" },
+        { "id": "ESTATUS", "etiqueta": "Estatus", "tipo": "estado" },
+        { "id": "Asunto", "etiqueta": "Asunto" },
+        { "id": "DESCRIP", "etiqueta": "Descripción" },
+        { "id": "CATEGORIA", "etiqueta": "Categoría" }
+      ],
+      "filas": [
+        {
+          "ID": 1,
+          "CODIGO CASO": "SIRA-2026-0001",
+          "CEDULA": "V-12345678",
+          "TELEFONO": "+54 11 5555-0101",
+          "DIRECCION": "Av. Corrientes 1234, CABA",
+          "DENUNCIANTE": "María González",
+          "TELEFONO ALT.": "",
+          "FECHA": 46023,
+          "ESTATUS": "Pendiente",
+          "Asunto": "Solicitud de subsidio habitacional",
+          "DESCRIP": "Solicita subsidio para refacción de vivienda familiar.",
+          "CATEGORIA": "Subsidio"
+        },
+        {
+          "ID": 2,
+          "CODIGO CASO": "SIRA-2026-0002",
+          "CEDULA": "V-23456789",
+          "TELEFONO": "+54 11 5555-0102",
+          "DIRECCION": "San Martín 450, Quilmes",
+          "DENUNCIANTE": "Carlos Pérez",
+          "TELEFONO ALT.": "+54 11 5555-1102",
+          "FECHA": "2026-01-14T09:15:00.000Z",
+          "ESTATUS": "Aprobado",
+          "Asunto": "Reclamo por facturación",
+          "DESCRIP": "Reclama duplicación de cargos en la última liquidación.",
+          "CATEGORIA": "Reclamo"
+        },
+        {
+          "ID": 3,
+          "CODIGO CASO": "SIRA-2026-0003",
+          "CEDULA": "V-34567890",
+          "TELEFONO": "+54 11 5555-0103",
+          "DIRECCION": "Belgrano 88, Lanús",
+          "DENUNCIANTE": "Lucía Fernández",
+          "TELEFONO ALT.": "",
+          "FECHA": "2026-02-02",
+          "ESTATUS": "Rechazado",
+          "Asunto": "Certificación de residencia",
+          "DESCRIP": "Solicita constancia de residencia para trámite escolar.",
+          "CATEGORIA": "Certificación"
+        },
+        {
+          "ID": 4,
+          "CODIGO CASO": "SIRA-2026-0004",
+          "CEDULA": "V-45678901",
+          "TELEFONO": "+54 11 5555-0104",
+          "DIRECCION": "",
+          "DENUNCIANTE": "Jorge Ramírez",
+          "TELEFONO ALT.": "+54 11 5555-1104",
+          "FECHA": 46040,
+          "ESTATUS": "Pendiente",
+          "Asunto": "Denuncia por ruidos molestos",
+          "DESCRIP": "Denuncia ruidos fuera de horario en local vecino.",
+          "CATEGORIA": "Denuncia"
+        },
+        {
+          "ID": 5,
+          "CODIGO CASO": "SIRA-2026-0005",
+          "CEDULA": "V-56789012",
+          "TELEFONO": "+54 11 5555-0105",
+          "DIRECCION": "Rivadavia 755, CABA",
+          "DENUNCIANTE": "Ana Torres",
+          "TELEFONO ALT.": "",
+          "FECHA": "2026-02-18T16:40:00.000Z",
+          "ESTATUS": "Aprobado",
+          "Asunto": "Subsidio por útiles escolares",
+          "DESCRIP": "Solicita subsidio de útiles para dos menores.",
+          "CATEGORIA": "Subsidio"
+        },
+        {
+          "ID": 6,
+          "CODIGO CASO": "SIRA-2026-0006",
+          "CEDULA": "V-67890123",
+          "TELEFONO": "+54 11 5555-0106",
+          "DIRECCION": "Alsina 1320, CABA",
+          "DENUNCIANTE": "Diego Silva",
+          "TELEFONO ALT.": "+54 11 5555-1106",
+          "FECHA": 46059,
+          "ESTATUS": "Pendiente",
+          "Asunto": "Subsidio por desempleo",
+          "DESCRIP": "Solicita subsidio económico por pérdida de empleo.",
+          "CATEGORIA": "Subsidio"
+        },
+        {
+          "ID": 7,
+          "CODIGO CASO": "SIRA-2026-0007",
+          "CEDULA": "V-78901234",
+          "TELEFONO": "+54 11 5555-0107",
+          "DIRECCION": "Lavalle 560, CABA",
+          "DENUNCIANTE": "Paula Ríos",
+          "TELEFONO ALT.": "",
+          "FECHA": "2026-03-05T11:05:00.000Z",
+          "ESTATUS": "Pendiente",
+          "Asunto": "Reclamo por atención recibida",
+          "DESCRIP": "Reclama demoras en la atención de una solicitud previa.",
+          "CATEGORIA": "Reclamo"
+        },
+        {
+          "ID": 8,
+          "CODIGO CASO": "SIRA-2026-0008",
+          "CEDULA": "V-89012345",
+          "TELEFONO": "+54 11 5555-0108",
+          "DIRECCION": "9 de Julio 1450, Lanús",
+          "DENUNCIANTE": "Martín Acosta",
+          "TELEFONO ALT.": "+54 11 5555-1108",
+          "FECHA": 46086,
+          "ESTATUS": "Aprobado",
+          "Asunto": "Denuncia por ocupación de vía pública",
+          "DESCRIP": "Denuncia obstrucción de vereda por escombros.",
+          "CATEGORIA": "Denuncia"
+        }
+      ]
+    }
+  ]
+}

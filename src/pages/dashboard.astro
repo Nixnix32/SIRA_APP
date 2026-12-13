@@ -1,0 +1,18 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import DashboardBanner from "../components/DashboardBanner.astro";
+import DashboardModules from "../components/DashboardModules.astro";
+import DashboardChart from "../components/DashboardChart.astro";
+import DashboardTable from "../components/DashboardTable.astro";
+---
+
+<AppShell
+  title="SIRA — Panel principal"
+  description="Panel principal de SIRA: carga archivos desde tu computador, gestiona solicitudes y genera reportes."
+  active="inicio"
+>
+  <DashboardBanner />
+  <DashboardModules />
+  <DashboardChart />
+  <DashboardTable />
+</AppShell>
