@@ -1,0 +1,53 @@
+{
+  "version": 6,
+  "tipos": [
+    "Asistencia Social",
+    "Cirugía",
+    "Consulta Medica",
+    "Equipos y Ayudas Técnicas",
+    "Exámenes Médicos",
+    "Infraestructura y Servicios Públicos",
+    "Insumos Médicos y Quirúrgicos",
+    "Lentes de Montura",
+    "Medicamentos",
+    "Prótesis Auditiva",
+    "Prótesis Dental"
+  ],
+  "especialidades": [
+    "Cardiología",
+    "Cirugía General",
+    "Ginecología y Obstetricia",
+    "Hematología",
+    "Medicina General",
+    "Medicina Vascular",
+    "Neurología",
+    "Odontología",
+    "Oftalmología",
+    "Oncología",
+    "Reumatología",
+    "Otorrinolaringología",
+    "Servicios Públicos e Infraestructura",
+    "Trabajo Social",
+    "Traumatología y Ortopedia",
+    "Urología",
+    "Dermatología",
+    "Endocrinología",
+    "Gastroenterología",
+    "Nefrología",
+    "No determinada",
+    "Psiquiatría"
+  ],
+  "urgencia_niveles": [
+    "Alta",
+    "Media",
+    "Baja"
+  ],
+  "pending_review": [
+    {
+      "tipo_propuesto": "Infraestructura y Servicios Públicos",
+      "especialidad_propuesta": "Servicios Públicos e Infraestructura",
+      "veces_propuesto": 1,
+      "aprobado": false
+    }
+  ]
+}
